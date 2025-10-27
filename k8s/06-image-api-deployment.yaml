@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-api
+  labels:
+    app: image-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: image-api
+  template:
+    metadata:
+      labels:
+        app: image-api
+    spec:
+      containers:
+        - name: image-api
+          image: nithin/image-api:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: mongo-uri
+            - name: MONGO_DB
+              value: image_manager
+            - name: MONGO_COLLECTION
+              value: images
+            - name: UPLOAD_FOLDER
+              value: /app/uploads
+          volumeMounts:
+            - name: image-storage
+              mountPath: /app/uploads
+      volumes:
+        - name: image-storage
+          persistentVolumeClaim:
+            claimName: image-api-pvc
