@@ -23,5 +23,3 @@ spec:
           env:
             - name: API_URL
               value: http://image-api-service:5000
-            - name: DOG_API_URL
-              value: https://dog.ceo/api/breeds/image/random

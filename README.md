@@ -1,6 +1,6 @@
 # Simple Image Manager
 
-This repository contains a microservice-based application that lets users upload images, browse all uploaded files, and view a random dog photo from a public API. The stack features:
+This repository contains a microservice-based application that lets users upload images and browse all uploaded files. The stack features:
 
 - `web-ui`: Node.js + Express + EJS front-end that proxies uploads to the API and renders the gallery.
 - `image-api`: Python + Flask backend storing metadata in MongoDB and image binaries on a persistent volume.
