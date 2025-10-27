@@ -38,10 +38,9 @@ async function fetchPageData() {
     })
     .catch(() => []);
 
+  const images = await imagesPromise;
 
-  const [images] = await Promise.all([imagesPromise]);
-
-  return { images, dogImageUrl };
+  return { images };
 }
 
 app.get('/', async (req, res) => {
@@ -49,19 +48,23 @@ app.get('/', async (req, res) => {
     const data = await fetchPageData();
     res.render('index', {
       images: data.images,
-      dogImageUrl: data.dogImageUrl,
       error: null,
     });
   } catch (err) {
     console.error('Failed to fetch page data:', err.message);
+    res.status(500).render('index', {
+      images: [],
+      error: 'Unable to load page data. Please try again later.',
+    });
+    return;
   }
 });
 
 app.post('/upload', upload.single('image'), async (req, res) => {
   if (!req.file) {
+    const data = await fetchPageData();
     return res.status(400).render('index', {
-      images: [],
-      dogImageUrl: null,
+      images: data.images,
       error: 'No file provided.',
     });
   }
@@ -81,7 +84,6 @@ app.post('/upload', upload.single('image'), async (req, res) => {
     const data = await fetchPageData();
     res.status(500).render('index', {
       images: data.images,
-      dogImageUrl: data.dogImageUrl,
       error: 'Image upload failed.',
     });
   }
@@ -109,6 +111,10 @@ app.get('/healthz', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.listen(PORT, () => {
-  console.log(`web-ui listening on port ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`web-ui listening on port ${PORT}`);
+  });
+}
+
+module.exports = { app, fetchPageData };
