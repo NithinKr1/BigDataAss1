@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: web-ui
-          image: nithin/image-web-ui:latest
-          imagePullPolicy: Never
+          image: docker.io/nithinkrishnavadde/image-web-ui:1.0.1
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           env:

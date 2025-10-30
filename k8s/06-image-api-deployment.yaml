@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: image-api
-          image: nithin/image-api:latest
-          imagePullPolicy: Never
+          image: docker.io/nithinkrishnavadde/image-api:1.0.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
           env:

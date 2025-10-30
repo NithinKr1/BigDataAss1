@@ -38,7 +38,8 @@ async function fetchPageData() {
     })
     .catch(() => []);
 
-  const images = await imagesPromise;
+
+  const [images] = await Promise.all([imagesPromise]);
 
   return { images };
 }
@@ -54,9 +55,8 @@ app.get('/', async (req, res) => {
     console.error('Failed to fetch page data:', err.message);
     res.status(500).render('index', {
       images: [],
-      error: 'Unable to load page data. Please try again later.',
+      error: 'Failed to load images.',
     });
-    return;
   }
 });
 
@@ -111,10 +111,6 @@ app.get('/healthz', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`web-ui listening on port ${PORT}`);
-  });
-}
-
-module.exports = { app, fetchPageData };
+app.listen(PORT, () => {
+  console.log(`web-ui listening on port ${PORT}`);
+});

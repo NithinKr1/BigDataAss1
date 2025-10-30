@@ -21,74 +21,40 @@ All components are deployable to Kubernetes with manifests stored under `k8s/`.
 - kubectl configured for your Kubernetes cluster (Minikube supported)
 - Optional: A Kubernetes storage class that provisions `ReadWriteOnce` PersistentVolumeClaims.
 
-## Minikube (No Docker Hub) Quickstart
+## Build and Publish Images
 
-Recommended: build images on the host, then import them into Minikube. This avoids proxy and registry access issues.
-
-1) Build on the host
+Authenticate with Docker Hub, then build and push both service images. Replace `nithin` with your Docker Hub username if different.
 
 ```bash
 cd ~/Desktop/BigDataAss1
-docker build -t nithin/image-api:latest ./image-api
-docker build -t nithin/image-web-ui:latest ./web-ui
+
+docker build -t docker.io/nithin/image-api:1.0.0 ./image-api
+docker push docker.io/nithin/image-api:1.0.0
+
+docker build -t docker.io/nithin/image-web-ui:1.0.0 ./web-ui
+docker push docker.io/nithin/image-web-ui:1.0.0
 ```
 
-2) Load into Minikube
-
-```bash
-minikube image load nithin/image-api:latest
-minikube image load nithin/image-web-ui:latest
-```
-
-3) Ensure Kubernetes uses local images
-
-The deployments are configured with `imagePullPolicy: Never` so they won’t pull from a registry. If you change tags, update:
+The Kubernetes manifests reference the same tags:
 
 - `k8s/06-image-api-deployment.yaml`
 - `k8s/08-web-ui-deployment.yaml`
 
-4) Apply manifests
+If you publish new versions, update the manifests with the new tags.
+
+The MongoDB deployment (`k8s/03-mongo-deployment.yaml`) uses `docker.io/library/mongo:7.0`, which is available publicly on Docker Hub.
+
+### Optional: Offline Minikube Workflow
+
+If your cluster cannot reach Docker Hub, you can still build locally and sideload images. After building the images, run:
 
 ```bash
-kubectl apply -f k8s/
-kubectl get pods,svc,pvc
+minikube image load docker.io/nithin/image-api:1.0.0
+minikube image load docker.io/nithin/image-web-ui:1.0.0
+minikube image load docker.io/library/mongo:7.0
 ```
 
-5) Open the UI
-
-```bash
-minikube service web-ui-service
-```
-
-### Alternative: Build inside Minikube’s Docker
-
-```bash
-eval "$(minikube docker-env)"
-docker build -t nithin/image-api:latest ./image-api
-docker build -t nithin/image-web-ui:latest ./web-ui
-```
-
-Return to host Docker when done:
-
-```bash
-eval "$(minikube docker-env -u)"
-```
-
-### Troubleshooting
-
-- Image pulls blocked (ImagePullBackOff): preload base images into Minikube
-
-```bash
-minikube image load --overwrite mongo:latest
-kubectl rollout restart deployment/mongo
-```
-
-- Minikube Docker proxy issues: check and clear proxy inside the VM
-
-```bash
-minikube ssh "sudo systemctl show docker --property=Environment"
-minikube ssh "sudo rm -f /etc/systemd/system/docker.service.d/http-proxy.conf && sudo systemctl daemon-reload && sudo systemctl restart docker"
-```
+Then deploy as usual (the manifests use `imagePullPolicy: IfNotPresent`, so Kubernetes falls back to the local cache when the registry is unreachable).
 
 ## Deploy Everything to Kubernetes
 
